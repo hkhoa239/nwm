@@ -4,6 +4,8 @@ Status as of 2026-12-23. Development so far was on the old server (`/mnt/data1/l
 lost GPU access on 2026-12-22 (an admin ACL on `/dev/nvidia*`; do not work around it). The remaining benchmarks are
 therefore moving to a new server. This file says what exists, where it lives, and what is left to run.
 
+**New server: follow `SETUP.md` (environment, downloads, smoke tests) first.**
+
 ## 1. The method (main method = **S-32 with world model W3**)
 
 - **Frozen front end:**
