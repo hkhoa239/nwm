@@ -70,9 +70,9 @@ Rules:
 
 ## 5. Where everything is (all Hugging Face repos are PRIVATE)
 
-The upload from the old server ran at about 0.8 MB/s, started 2026-12-23 00:38, in this order: runs → drafts → external →
+The upload from the old server (started 2026-12-23 00:38; ~15 MB/s with HF_XET_HIGH_PERFORMANCE=1) went in this order: runs → drafts → external →
 cache → `habitat` renders → public robot datasets. Check the repo before relying on a folder; the old server's log is
-`/mnt/data1/latent_nav/_hf_stage/push.log`, and re-running `_hf_stage/push2.sh` resumes.
+`/mnt/data1/latent_nav/_hf_stage/push.log`, and re-running `HF_XET_HIGH_PERFORMANCE=1 _hf_stage/push2.sh` resumes.
 
 | What | Where |
 |---|---|
