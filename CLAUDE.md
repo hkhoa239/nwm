@@ -70,12 +70,17 @@ Rules:
 
 ## 5. Where everything is (all Hugging Face repos are PRIVATE)
 
+The upload from the old server ran at about 0.8 MB/s, started 2026-12-23 00:38, in this order: runs → drafts → external →
+cache → `habitat` renders → public robot datasets. Check the repo before relying on a folder; the old server's log is
+`/mnt/data1/latent_nav/_hf_stage/push.log`, and re-running `_hf_stage/push2.sh` resumes.
+
 | What | Where |
 |---|---|
 | Code (this repo) | github.com/hkhoa239/nwm |
 | Run outputs + our checkpoints (`runs/`), paper drafts (`project/docs/{arxiv,iccv}`), pre-registrations (`project/proposal/`) | HF model repo `hk239/nwm` |
 | Feature/depth cache (`cache/`: feats.npy, depth.npy, index, calib; includes `habitat/`) | HF dataset repo `hk239/nwm`, folder `cache/` |
 | Raw robot data (NWM format: recon, scand, sacson, tartan, go_stanford, and our MP3D renders `habitat`) | HF dataset repo, `robot_nwm/<ds>.tar.part-*` (reassemble with `cat <ds>.tar.part-* \| tar x`) |
+| Same robot data, public source (faster than our upload; ours was extracted from it) | HF `LittleB0sS/NavAnywhere`, `LAM-Data-*` archives |
 | NWM split files, Clean150 tasks, RAE-NWM harness code | HF dataset repo, `external/{nwm/data_splits,injepa_clean150,raenwm}` |
 | Frozen encoders | upstream HF: `facebook/dinov2-small` → `data/checkpoints/dinov2-small`; `Ruicheng/moge-2-vits-normal` → `data/checkpoints/moge-2-vits-normal` |
 | MP3D scenes (Habitat) | **not uploaded** (licence). Get them with your own Matterport3D access; point `TRNWM_VLN` at the dir containing `data/scene_datasets/mp3d` |
