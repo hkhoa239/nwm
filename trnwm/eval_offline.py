@@ -52,8 +52,10 @@ def load_models(res_path, prior_path, dev):
     if res_path and Path(res_path).exists():
         ck = torch.load(res_path, map_location=dev)
         a = ck["args"]
-        residual = Residual(use_source=not a.get("no_source", False), action_embedding=a.get("action_embedding", False), soft=a.get("soft", False)).to(dev).eval()
+        residual = Residual(d=a.get("d", 256), layers=a.get("layers", 6), use_source=not a.get("no_source", False),
+                            action_embedding=a.get("action_embedding", False), soft=a.get("soft", False)).to(dev).eval()
         residual.load_state_dict(ck["model"])
+        residual.sky = bool(a.get("sky", False))        # v16+: lift invalid above-horizon depth at 500 m (geometry.sky_fill)
     if prior_path and Path(prior_path).exists():
         ck = torch.load(prior_path, map_location=dev)
         prior = PathPrior(ck["model"]["anchors"].cpu().numpy(), goal_dim=ck.get("goal_dim", 7)).to(dev).eval()

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # End-to-end TR-NWM pipeline on the four NWM robot datasets, as run on 2026-12-10.
-# Run from /mnt/data1/latent_nav/trnwm:   PY=~/venvs/trnwm/bin/python scripts/train_all.sh
+# Run from ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm:   PY=~/venvs/trnwm/bin/python scripts/train_all.sh
 set -euo pipefail
 PY=${PY:-python}
 DS="scand tartan sacson recon"
-RUNS=/mnt/data1/latent_nav/runs
+RUNS=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs
 
-# 1) data preparation (each step writes to /mnt/data1/latent_nav/cache/<ds>/)
+# 1) data preparation (each step writes to ${TRNWM_ROOT:-/mnt/data1/latent_nav}/cache/<ds>/)
 $PY -m trnwm.prepare index --ds $DS          # safe trajectory index (allow-list unpickler), NWM splits + eval items
 $PY -m trnwm.prepare calib --ds $DS          # MoGe-2 intrinsics (median) + camera height/pitch (RANSAC ground plane)
 $PY -m trnwm.prepare pca   --ds $DS          # 384 -> 128 PCA of DINOv2-S patch tokens

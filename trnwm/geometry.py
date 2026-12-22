@@ -153,3 +153,37 @@ def ray_embedding(K, H, W, device):
     """(B,2,H,W) normalised ray directions (x/z, y/z) of a target camera: lets the residual know the camera."""
     r = pixel_rays(H, W, K, device)
     return r[..., :2].permute(0, 3, 1, 2)
+
+
+# ---------------------------------------------------------------- v16 additions (proposal/wm_prediction_plan.md)
+SKY_DEPTH = 500.0
+
+
+def sky_fill(depth, K, pitch, static=None, far=SKY_DEPTH):
+    """Lift invalid, non-ego depth cells whose camera ray points above the horizon at `far` metres (rotation-only
+    transport for sky). depth (B,H,W) metres, 0 = invalid; K (B,4); pitch (B,); static (H,W) bool, True = ego-pixel."""
+    B, H, W = depth.shape
+    rays = pixel_rays(H, W, K, depth.device)
+    R = cam_to_body_rotation(pitch.to(depth.device))
+    up = torch.einsum("bij,bhwj->bhwi", R, rays)[..., 2] > 0
+    fill = (depth <= 0) & up
+    if static is not None:
+        fill = fill & ~torch.as_tensor(static, device=depth.device)[None]
+    return torch.where(fill, torch.full_like(depth, far), depth)
+
+
+def transport_multi(feats, depths, K_src, h_src, p_src, dxis, K_tgt, h_tgt, p_tgt, out_hw):
+    """Transport of several source frames into one target view with a single soft z-buffer.
+    feats (B,F,C,gh,gw), depths (B,F,dh,dw) metres (all 0 = frame absent), dxis (B,F,3) = target pose in each
+    source frame's body frame. Calibration tensors are per item (B,...). Returns F (B,C,H,W), M (B,H,W), D (B,H,W)."""
+    B, Fn, C = feats.shape[:3]
+    dh, dw = depths.shape[2:]
+    rep = lambda x: x.repeat_interleave(Fn, 0)
+    Xb, valid = lift(depths.reshape(B * Fn, dh, dw).float(), rep(K_src), rep(h_src), rep(p_src))
+    f = sample_features(feats.reshape(B * Fn, C, *feats.shape[3:]), dh, dw)            # (B*F, N, C)
+    X1 = transform_points(Xb.reshape(B * Fn, -1, 3), dxis.reshape(B * Fn, 3))
+    H, W = out_hw
+    u, v, z = project(X1, rep(K_tgt), rep(h_tgt), rep(p_tgt), H, W)
+    N = dh * dw
+    return splat(f.reshape(B, Fn * N, C), u.reshape(B, Fn * N), v.reshape(B, Fn * N), z.reshape(B, Fn * N),
+                 valid.reshape(B, Fn * N), H, W)

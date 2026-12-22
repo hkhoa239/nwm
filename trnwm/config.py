@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 
-ROOT = Path("/mnt/data1/latent_nav")
+ROOT = Path(os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav"))   # override on other machines
 DATA = ROOT / "data" / "robot_nwm"
 CKPT = ROOT / "data" / "checkpoints"
 NWM_SPLITS = ROOT / "external" / "nwm" / "data_splits"

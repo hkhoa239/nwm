@@ -2,8 +2,8 @@
 # World-model diagnostics (detached). Pre-registered in proposal/wm_method_plan.md.
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd /mnt/data1/latent_nav/trnwm
-R=/mnt/data1/latent_nav/runs/v4/wm_diag
+cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+R=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v4/wm_diag
 mkdir -p $R
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 filt() { grep -v -E "Warn|enc = nn|warn|Loading weights"; }

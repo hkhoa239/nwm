@@ -3,9 +3,9 @@
 # Skips any run whose output already exists.
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd /mnt/data1/latent_nav/trnwm
-O=/mnt/data1/latent_nav/runs/v8; R=$O/raenwm; I=/mnt/data1/latent_nav/runs/v4/items_matnwm500
-export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONPATH=/mnt/data1/latent_nav/envs/raenwm_pkgs:/mnt/data1/latent_nav/trnwm HF_HUB_OFFLINE=1
+cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+O=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v8; R=$O/raenwm; I=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v4/items_matnwm500
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONPATH=${TRNWM_ROOT:-/mnt/data1/latent_nav}/envs/raenwm_pkgs:${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm HF_HUB_OFFLINE=1
 log() { echo "[$(date '+%F %T')] $*" | tee -a $O/r3.log; }
 run() { out="${@: -1}"; if [ -f "$out" ]; then log "skip (exists) $out"; return; fi; log "run $*"; $PY -m trnwm.raenwm_runner "$@" 2>&1 | grep --line-buffered -E "\[items\]|items,|saved|Error|Traceback" >> $O/r3_runs.log; }
 report() { $PY -m trnwm.r3_analysis 2>&1 | grep -v Warn | tee -a $O/r3.log; }

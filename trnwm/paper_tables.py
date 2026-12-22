@@ -6,6 +6,7 @@ Tab. 3 and were checked against the PDF text on 2026-12-12.
 
 python -m trnwm.paper_tables
 """
+import os
 import json
 import re
 from pathlib import Path
@@ -18,7 +19,7 @@ from .eval_items import Index
 from .matnwm_tables import cluster_boot
 from .report_matnwm import MATNWM
 
-OUT = Path("/mnt/data1/latent_nav/docs/ijcai/generated")
+OUT = Path((os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/docs/ijcai/generated"))
 SP_MAT = {"recon": 0.25, "sacson": 0.255, "scand": 0.36}
 OWN_SP = {"tartan": 0.72, "go_stanford": 0.12}
 DS4 = ("recon", "scand", "sacson", "tartan")

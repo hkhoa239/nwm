@@ -133,6 +133,8 @@ def expert2_scores(feat_c, depth_c, cal_c, feat_g, cal_g, endpoints, residual=No
         return tuple(torch.cat([o[j] for o in outs], 0) for j in range(4))
     rep = lambda x: x.repeat_interleave(N, 0)
     Kc, hc, pc = cal_c
+    if residual is not None and getattr(residual, "sky", False):
+        depth_c = G.sky_fill(depth_c, Kc, pc)        # v16+ world models (ego pixels lie below the horizon: no mask needed)
     Kg, hg, pg = cal_g
     Ft, M, Dt = G.transport(rep(feat_c), rep(depth_c), rep(Kc), rep(hc), rep(pc), endpoints.reshape(-1, 3),
                             rep(Kg), rep(hg), rep(pg), (GRID_H, GRID_W))

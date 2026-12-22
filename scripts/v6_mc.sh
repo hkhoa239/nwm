@@ -2,8 +2,8 @@
 # M-C long-horizon pipeline (detached). Pre-registered in proposal/wm_method_plan.md (M-C).
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd /mnt/data1/latent_nav/trnwm
-O=/mnt/data1/latent_nav/runs/v6
+cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+O=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v6
 mkdir -p $O
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRNWM_MMAP=1
 log() { echo "[$(date '+%F %T')] $*" | tee -a $O/mc.log; }

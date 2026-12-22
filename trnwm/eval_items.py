@@ -83,10 +83,26 @@ def run_cfg(ds, z, calib, residual, prior, cfg, speed, v_fit, dev="cuda", bs=25,
             Ls = T(8 * vs[sl]) if vs is not None else torch.full((B,), 8 * spd["v_std"], device=dev)
             gsum = torch.cat([gsum, speed_summary(Lh, Ls, T(vok[sl]) if vok is not None else torch.zeros(B, device=dev))], -1)
         ctx = {"feat_c": fc, "depth_c": dc, "cal_c": cal, "feat_g": fg, "cal_g": cal, "e1": e1,
+               "depth_g": T(z["depth_g"][sl].astype(np.float32)) * s if "depth_g" in z else None,
                "points": pts.reshape(B, -1, 3), "pvalid": pval.reshape(B, -1), "gen": gen,
                "prior_in": (fc, fg, dgrid, hgrid, gsum), "fallback_L": torch.full((B,), 8 * v_fit, device=dev)}
         if vh is not None:
             ctx["L_prior"] = T(8 * vh[sl]); ctx["L_prior_sd"] = T(8 * vs[sl])
+        if callable(cfg):                                                 # v21 diagnostics: per-batch hook, records go to `cand`
+            cand.append(cfg(prior, residual, ctx))
+            continue
+        if isinstance(cfg, str) and cfg.startswith("simple:"):         # v19 simple planner (proposal/simple_planner_v19.md)
+            from .simple_planner import simple_plan
+            parts = cfg.split(":")
+            xy, yw = simple_plan(prior, residual, ctx, int(parts[1]), two_way=len(parts) > 2 and parts[2] == "2way")
+            xy_out.append(xy.cpu().numpy()); yaw_out.append(yw.cpu().numpy())
+            continue
+        if isinstance(cfg, str) and cfg.startswith(("p2a:", "p2b:")):    # v22 P2 (proposal/p2_v22.md)
+            from .simple_planner import p2_band, p2_rotate
+            k = int(cfg.split(":")[1])
+            xy, yw = (p2_band if cfg.startswith("p2a") else p2_rotate)(prior, residual, ctx, k)
+            xy_out.append(xy.cpu().numpy()); yaw_out.append(yw.cpu().numpy())
+            continue
         if cfg == "prior_top":
             logits, mu, _ = prior(*ctx["prior_in"])
             xy = mu[torch.arange(B, device=dev), logits.argmax(1)]
@@ -96,6 +112,8 @@ def run_cfg(ds, z, calib, residual, prior, cfg, speed, v_fit, dev="cuda", bs=25,
         o = plan(ctx, cfg, prior=prior, residual=residual, critic=critic)
         xy_out.append(o["xy"].cpu().numpy()); yaw_out.append(o["yaw"].cpu().numpy())
         cand.append((o["cand_xy"].cpu().numpy(), o["cand_yaw"].cpu().numpy()))
+    if not xy_out:
+        return None, None, cand
     return np.concatenate(xy_out), np.concatenate(yaw_out), cand
 
 

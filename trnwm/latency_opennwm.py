@@ -13,9 +13,9 @@ import subprocess
 import sys
 import time
 
-NWM = "/mnt/data1/latent_nav/external/OpenNWM/nwm"
-CK = "/mnt/data1/latent_nav/data/checkpoints/opennwm"
-os.environ.setdefault("NWM_VAE_PATH", "/mnt/data1/latent_nav/data/checkpoints/sd-vae-ft-ema")
+NWM = (os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/external/OpenNWM/nwm")
+CK = (os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/data/checkpoints/opennwm")
+os.environ.setdefault("NWM_VAE_PATH", (os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/data/checkpoints/sd-vae-ft-ema"))
 sys.path.insert(0, NWM)
 
 import numpy as np                                    # noqa: E402
@@ -28,8 +28,8 @@ import planning_eval as PE                            # noqa: E402
 from hydra_utils import merge_configs                 # noqa: E402
 from train_utils import setup_diffusion, setup_model, setup_tokenizer  # noqa: E402
 
-DATA = "/mnt/data1/latent_nav/data/robot_nwm"
-ITEMS = "/mnt/data1/latent_nav/runs/v4/items"
+DATA = (os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/data/robot_nwm")
+ITEMS = (os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/runs/v4/items")
 
 
 def gpu():

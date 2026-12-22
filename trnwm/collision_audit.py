@@ -19,7 +19,7 @@ from .config import CACHE, EVAL_DATASETS
 from .data import DSCache, goal_items
 from .planner import collision_cost, occupancy_grid
 
-OUT = "/mnt/data1/latent_nav/runs/v2"
+OUT = (os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/runs/v2")
 
 
 @torch.no_grad()

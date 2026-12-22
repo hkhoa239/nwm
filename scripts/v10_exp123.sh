@@ -2,11 +2,11 @@
 # Experiments 1-3 (pre-registered in proposal/solutions_v4.md, "Experiments 1–3"). Outputs: runs/v10/.
 # 1: TR-NWM's world model in MatNWM's planning harness. Then 3 (LOEO) trains in the background while 2 (fresh-draw
 # long-horizon + co-visibility) runs; 3 is evaluated after its training.
-# Launch: setsid nohup scripts/v10_exp123.sh > /mnt/data1/latent_nav/runs/v10/pipeline.out 2>&1 < /dev/null & disown
+# Launch: setsid nohup scripts/v10_exp123.sh > ${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v10/pipeline.out 2>&1 < /dev/null & disown
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd /mnt/data1/latent_nav/trnwm
-R=/mnt/data1/latent_nav/runs
+cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+R=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs
 O=$R/v10
 mkdir -p $O/exp1 $O/exp2 $O/exp3/train $O/exp3/eval
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True

@@ -27,8 +27,8 @@ from vint_train.models.vint.vint import ViNT
 
 from .config import DATA, RUNS
 
-VNT = "/mnt/data1/latent_nav/external/visualnav-transformer"
-CK = "/mnt/data1/latent_nav/data/checkpoints/gnm_vint_nomad"
+VNT = (os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/external/visualnav-transformer")
+CK = (os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/data/checkpoints/gnm_vint_nomad")
 TF = transforms.Compose([transforms.ToTensor(), transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])])
 
 

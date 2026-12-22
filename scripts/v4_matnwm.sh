@@ -3,8 +3,8 @@
 # evaluation with 3 evaluation seeds -> report. Pre-registered in proposal/solutions_v4.md.
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd /mnt/data1/latent_nav/trnwm
-R=/mnt/data1/latent_nav/runs/v4
+cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+R=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v4
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 log() { echo "[$(date '+%F %T')] $*" | tee -a $R/matnwm.log; }
 filt() { grep -v -E "Warn|enc = nn|warn|Loading weights"; }

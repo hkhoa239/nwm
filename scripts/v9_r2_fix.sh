@@ -2,11 +2,11 @@
 # R2 continuation after the speed-key deviation (proposal/solutions_v4.md, R2 deviations, 2026-12-12 00:10):
 # retrain the seed-1/2 speed priors with the v3 speed calibration, train the seed-1/2 critics in parallel,
 # then evaluate seeds 1 and 2 (all ablations), then the critics for seeds 0-2. Outputs: runs/v9/.
-# Launch: setsid nohup scripts/v9_r2_fix.sh > /mnt/data1/latent_nav/runs/v9/pipeline_fix.out 2>&1 < /dev/null & disown
+# Launch: setsid nohup scripts/v9_r2_fix.sh > ${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v9/pipeline_fix.out 2>&1 < /dev/null & disown
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd /mnt/data1/latent_nav/trnwm
-O=/mnt/data1/latent_nav/runs/v9
+cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+O=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v9
 T=$O/train
 E=$O/eval
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRNWM_MMAP=1

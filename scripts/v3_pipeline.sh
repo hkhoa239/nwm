@@ -4,8 +4,8 @@
 # Launch:  setsid nohup scripts/v3_pipeline.sh > runs/v3/pipeline.out 2>&1 < /dev/null &
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd /mnt/data1/latent_nav/trnwm
-R=/mnt/data1/latent_nav/runs
+cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+R=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs
 O=$R/v3
 mkdir -p $O
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
@@ -39,7 +39,7 @@ $PY -m trnwm.eval_v3 $O/tune_speedprior.json --out $O/eval_speedprior.json 2>&1 
 log "choose variant on validation (common reference: v2 prior, v2 config)"
 $PY - <<'EOF' | tee -a $O/pipeline.log
 import json
-O = "/mnt/data1/latent_nav/runs/v3"
+O = "${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v3"
 a = json.load(open(f"{O}/tune_v2prior.json")); ref = a["reference_ate"]
 crit = {}
 for tag in ("v2prior", "speedprior"):

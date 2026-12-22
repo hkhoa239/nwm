@@ -3,8 +3,8 @@
 # (avoids races on cache/go_stanford), then: embodiment calibration -> item cache -> evaluation -> report.
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd /mnt/data1/latent_nav/trnwm
-O=/mnt/data1/latent_nav/runs/v4
+cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+O=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v4
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 log() { echo "[$(date '+%F %T')] $*" | tee -a $O/step3.log; }
 filt() { grep -v -E "Warn|enc = nn|warn|Loading weights"; }

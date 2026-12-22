@@ -21,10 +21,10 @@ from argparse import Namespace
 
 import numpy as np
 
-RAE = "/mnt/data1/latent_nav/external/raenwm"
-WORK = "/mnt/data1/latent_nav/runs/v8/raenwm_work"
-CKPT = "/mnt/data1/latent_nav/data/checkpoints/raenwm/raenwm_b.pth.tar"
-NWM_SPLITS = "/mnt/data1/latent_nav/external/nwm/data_splits"
+RAE = (os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/external/raenwm")
+WORK = (os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/runs/v8/raenwm_work")
+CKPT = (os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/data/checkpoints/raenwm/raenwm_b.pth.tar")
+NWM_SPLITS = (os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/external/nwm/data_splits")
 
 
 def main():

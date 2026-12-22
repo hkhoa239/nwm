@@ -15,6 +15,7 @@ Columns: recon, sacson, sacson_cal (forward speed v0 = 0.896 step units/step, Ma
 
 python -m trnwm.harness_matnwm --out runs/v10/exp1/eval.npz
 """
+import os
 import argparse
 import json
 import time
@@ -32,7 +33,7 @@ from .goal import expert2_scores
 from .metrics import metric_errors, nwm_ate_rpe
 from .prepare import load_calib
 
-RAE = Path("/mnt/data1/latent_nav/external/raenwm")
+RAE = Path((os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/external/raenwm"))
 SP = {"recon": 0.25, "sacson": 0.255, "scand": 0.36}             # RAE-NWM data_config.yaml metric_waypoint_spacing
 V0_SACSON_CAL = 0.896                                            # MatNWM Tab. S14: fitted mean step progress, SACSoN
 COLUMNS = ("recon", "sacson", "sacson_cal", "scand")

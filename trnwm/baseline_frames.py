@@ -24,7 +24,7 @@ import numpy as np
 
 from .raenwm_runner import CKPT, RAE, WORK
 
-ROOT = "/mnt/data1/latent_nav"
+ROOT = (os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "")
 SRC = f"{ROOT}/docs/ijcai/figures/assets_qualitative/provenance.json"
 OUT = f"{ROOT}/docs/ijcai/figures/assets_image_pred/raenwm"
 DSS = ("recon", "scand", "sacson")          # RAE-NWM-B's training datasets

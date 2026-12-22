@@ -2,11 +2,11 @@
 # R2 (training seeds) + ablation table + critic seeds, on the frozen MatNWM-protocol items.
 # Pre-registered in proposal/solutions_v4.md ("R2 and ablation table"). Outputs: runs/v9/.
 # Launch (detached, survives closing the editor):
-#   setsid nohup scripts/v9_r2.sh > /mnt/data1/latent_nav/runs/v9/pipeline.out 2>&1 < /dev/null & disown
+#   setsid nohup scripts/v9_r2.sh > ${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v9/pipeline.out 2>&1 < /dev/null & disown
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd /mnt/data1/latent_nav/trnwm
-O=/mnt/data1/latent_nav/runs/v9
+cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+O=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v9
 T=$O/train
 E=$O/eval
 mkdir -p $T $E

@@ -2,6 +2,7 @@
 
 python -m trnwm.diag_residual runs/residual/residual.pt runs/residual_soft/residual.pt
 """
+import os
 import json
 import sys
 
@@ -34,7 +35,7 @@ def main():
         m.load_state_dict(ck["model"])
         out[path] = validate(m, caches, val_pairs, "cuda", n=4096)
         print(path, json.dumps({d: {k: round(v, 4) for k, v in r.items()} for d, r in out[path].items()}), flush=True)
-    json.dump(out, open("/mnt/data1/latent_nav/runs/diag_residual.json", "w"), indent=1)
+    json.dump(out, open((os.environ.get("TRNWM_ROOT", "/mnt/data1/latent_nav") + "/runs/diag_residual.json"), "w"), indent=1)
 
 
 if __name__ == "__main__":

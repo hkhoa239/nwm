@@ -2,8 +2,8 @@
 # M-B pipeline (detached): train critics N/R/T in parallel -> choose lam_c on validation -> test on MatNWM 500 items -> report.
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd /mnt/data1/latent_nav/trnwm
-O=/mnt/data1/latent_nav/runs/v5
+cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+O=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v5
 mkdir -p $O
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRNWM_MMAP=1
 log() { echo "[$(date '+%F %T')] $*" | tee -a $O/critic.log; }
