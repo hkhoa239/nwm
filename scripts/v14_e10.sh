@@ -2,7 +2,7 @@
 # E10: pre-registered test confirmation of the Bayes-risk planner (proposal/solutions_v4.md, "E10 pre-registration").
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 R=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs
 O=$R/v14/e10
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRNWM_MMAP=1

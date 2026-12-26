@@ -66,3 +66,30 @@ def p2_rotate(prior, residual, ctx, k):
     R = torch.stack([torch.stack([c, -s], -1), torch.stack([s, c], -1)], -2)   # (A,2,2)
     rot = torch.einsum("aij,bktj->bkati", R, xy).reshape(xy.shape[0], -1, *xy.shape[2:])
     return _score_pick(residual, ctx, rot)
+
+
+@torch.no_grad()
+def mean_plan(prior, residual, ctx, K, beta):
+    """v25 (proposal/prior_v25.md): the prior's K most probable paths, averaged with weights softmax(beta * world-model score).
+    Choosing the single best-scoring path follows the noise in the scores; the average is the lower-error estimate."""
+    xy = _ranked_paths(prior, ctx, K)
+    ends = torch.cat([xy[:, :, -1], path_yaw_end(xy)[..., None]], -1)
+    s = expert2_scores(ctx["feat_c"], ctx["depth_c"], ctx["cal_c"], ctx["feat_g"], ctx["cal_g"], ends, residual)
+    m = (torch.softmax(beta * s.float(), 1)[..., None, None] * xy.float()).sum(1)
+    return m, path_yaw_end(m[:, None])[:, 0]
+
+
+BETA = 20.0                                                                    # 1 / tau of W3's pose-ranking loss (tau = 0.05): not tuned
+
+
+@torch.no_grad()
+def bayes_plan(prior, residual, ctx, beta=BETA, chunk=16):
+    """v25 amendment 2: weight of path m  proportional to  prior probability * exp(beta * world-model score), over all components;
+    the plan is the weighted mean path. The ranking loss softplus((s_neg - s_pos)/tau) makes exp(s/tau) a relative (pairwise) likelihood."""
+    logits, mu, _ = prior(*ctx["prior_in"]); mu = mu.float()
+    ends = torch.cat([mu[:, :, -1], path_yaw_end(mu)[..., None]], -1)
+    s = torch.cat([expert2_scores(ctx["feat_c"], ctx["depth_c"], ctx["cal_c"], ctx["feat_g"], ctx["cal_g"], ends[:, i:i + chunk], residual)
+                   for i in range(0, ends.shape[1], chunk)], 1)
+    w = torch.softmax(torch.log_softmax(logits.float(), 1) + beta * s.float(), 1)
+    m = (w[..., None, None] * mu).sum(1)
+    return m, path_yaw_end(m[:, None])[:, 0]

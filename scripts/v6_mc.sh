@@ -2,7 +2,7 @@
 # M-C long-horizon pipeline (detached). Pre-registered in proposal/wm_method_plan.md (M-C).
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 O=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v6
 mkdir -p $O
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRNWM_MMAP=1

@@ -5,7 +5,7 @@
 # Launch: setsid nohup scripts/v10_exp123.sh > ${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v10/pipeline.out 2>&1 < /dev/null & disown
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 R=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs
 O=$R/v10
 mkdir -p $O/exp1 $O/exp2 $O/exp3/train $O/exp3/eval

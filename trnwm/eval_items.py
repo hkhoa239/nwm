@@ -97,6 +97,16 @@ def run_cfg(ds, z, calib, residual, prior, cfg, speed, v_fit, dev="cuda", bs=25,
             xy, yw = simple_plan(prior, residual, ctx, int(parts[1]), two_way=len(parts) > 2 and parts[2] == "2way")
             xy_out.append(xy.cpu().numpy()); yaw_out.append(yw.cpu().numpy())
             continue
+        if isinstance(cfg, str) and cfg.startswith("bayes"):          # v25 amendment 2: bayes or bayes:beta
+            from .simple_planner import BETA, bayes_plan
+            xy, yw = bayes_plan(prior, residual, ctx, float(cfg.split(":")[1]) if ":" in cfg else BETA)
+            xy_out.append(xy.cpu().numpy()); yaw_out.append(yw.cpu().numpy())
+            continue
+        if isinstance(cfg, str) and cfg.startswith("mean:"):           # v25 mean:K:beta (proposal/prior_v25.md)
+            from .simple_planner import mean_plan
+            xy, yw = mean_plan(prior, residual, ctx, int(cfg.split(":")[1]), float(cfg.split(":")[2]))
+            xy_out.append(xy.cpu().numpy()); yaw_out.append(yw.cpu().numpy())
+            continue
         if isinstance(cfg, str) and cfg.startswith(("p2a:", "p2b:")):    # v22 P2 (proposal/p2_v22.md)
             from .simple_planner import p2_band, p2_rotate
             k = int(cfg.split(":")[1])

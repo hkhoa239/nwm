@@ -2,7 +2,7 @@
 # v17: pose-ranking loss x capacity (pre-registered: proposal/wm_prediction_plan_v17.md). Dev data only.
 # Sequential trainings (parallel mmap runs were killed by systemd-oomd in v16). Finished cells are skipped on restart.
 set -euo pipefail
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 PY=~/venvs/trnwm/bin/python
 OUT=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v17
 V16=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v16

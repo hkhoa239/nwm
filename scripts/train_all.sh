@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # End-to-end TR-NWM pipeline on the four NWM robot datasets, as run on 2026-12-10.
-# Run from ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm:   PY=~/venvs/trnwm/bin/python scripts/train_all.sh
+# Run from the repo root:   PY=~/venvs/trnwm/bin/python scripts/train_all.sh
 set -euo pipefail
 PY=${PY:-python}
 DS="scand tartan sacson recon"

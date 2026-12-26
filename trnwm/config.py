@@ -21,7 +21,7 @@ NWM_CEM_MU = {"recon": (-0.1, 0.0, 0.0), "tartan": (0.5, 0.0, 0.0), "scand": (-0
 NWM_ACTION_MIN = (-2.5, -4.0)
 NWM_ACTION_MAX = (5.0, 4.0)
 
-TRAIN_DATASETS = ["recon", "scand", "sacson", "tartan"]
+TRAIN_DATASETS = os.environ.get("TRNWM_TRAIN_DS", "recon scand sacson tartan").split()   # v31 trains on RAE-NWM's three datasets
 EVAL_DATASETS = ["recon", "scand", "sacson", "tartan"]
 
 # feature-grid geometry (all datasets are 4:3)

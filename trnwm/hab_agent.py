@@ -115,11 +115,14 @@ def calib():
 
 # ---------------------------------------------------------------- one planning step
 class Agent:
-    def __init__(self, name, calib):
+    def __init__(self, name, calib, wm=None):
         self.name, self.c = name, calib
         self.fe = frontend()
-        from .eval_simple import models
-        _, self.prior, self.w3 = models()
+        from .eval_offline import load_models
+        wm = Path(wm) if wm else RUNS / "v17" / "W3" / "residual.pt"                       # default: W3, as in the zero-shot runs
+        self.w3, self.prior = load_models(str(wm), str(RUNS / "v3" / "prior_speed" / "prior.pt"), "cuda")
+        if self.w3 is None or self.prior is None:                                          # load_models returns None silently
+            raise FileNotFoundError(f"world model or path prior missing: {wm}")
         s = calib["depth_scale"]
         self.K = torch.tensor(calib["K_norm"], dtype=torch.float32, device="cuda")[None]
         self.h, self.p = calib["height_m"] * s, calib["pitch_rad"]
@@ -198,7 +201,7 @@ def path_action(xy):
 
 
 # ---------------------------------------------------------------- episodes
-def run(name, tasks_path=TASKS, out_dir=OUT, seed=None):
+def run(name, tasks_path=TASKS, out_dir=OUT, seed=None, wm=None):
     """Defaults reproduce the dev pilot exactly. With seed set (Clean150 test runs): torch is seeded and the output file
     is episodes_<name>_s<seed>.json; the depth calibration always comes from the dev pilot (runs/hab_pilot/calib.json)."""
     calib_ = json.load(open(OUT / "calib.json"))
@@ -206,7 +209,7 @@ def run(name, tasks_path=TASKS, out_dir=OUT, seed=None):
     out_dir = Path(out_dir); out_dir.mkdir(parents=True, exist_ok=True)
     if seed is not None:
         torch.manual_seed(seed)
-    agent = Agent(name, calib_); sim = Sim(out_dir)
+    agent = Agent(name, calib_, wm); sim = Sim(out_dir)
     out_f = out_dir / (f"episodes_{name}.json" if seed is None else f"episodes_{name}_s{seed}.json")
     res = json.load(open(out_f)) if out_f.exists() else {}
     try:
@@ -268,7 +271,7 @@ def report():
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "run" and len(sys.argv) > 3:                 # run AGENT TASKS OUT_DIR SEED (Clean150 test runs)
-        run(sys.argv[2], Path(sys.argv[3]), Path(sys.argv[4]), int(sys.argv[5]))
+    if sys.argv[1] == "run" and len(sys.argv) > 3:                 # run AGENT TASKS OUT_DIR SEED [WORLD_MODEL_CKPT]
+        run(sys.argv[2], Path(sys.argv[3]), Path(sys.argv[4]), int(sys.argv[5]), sys.argv[6] if len(sys.argv) > 6 else None)
     else:
         {"calib": calib, "run": lambda: run(sys.argv[2]), "report": report}[sys.argv[1]]()

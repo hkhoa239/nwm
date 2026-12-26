@@ -2,7 +2,7 @@
 # TRL validation stage (proposal/wm_novel_mechanisms.md §5, §8). Validation data only. Outputs: runs/v11/.
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 O=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v11
 mkdir -p $O
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRNWM_MMAP=1

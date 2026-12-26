@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # TRL-v2 validation (proposal/wm_novel_mechanisms.md §10, §10a). Validation data only. Outputs: runs/v12/.
 set -uo pipefail
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 O=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v12
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRNWM_MMAP=1
 echo "[$(date '+%F %T')] TRL-v2 start" >> $O/pipeline.log

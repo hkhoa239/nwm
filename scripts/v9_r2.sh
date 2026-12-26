@@ -5,7 +5,7 @@
 #   setsid nohup scripts/v9_r2.sh > ${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v9/pipeline.out 2>&1 < /dev/null & disown
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 O=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v9
 T=$O/train
 E=$O/eval

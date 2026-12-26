@@ -1,7 +1,7 @@
 #!/bin/bash
 # v22 P2 distance-bounded planning (pre-registered: proposal/p2_v22.md)
 set -uo pipefail
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 PY=~/venvs/trnwm/bin/python; OUT=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v22
 export HF_HUB_OFFLINE=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 mkdir -p $OUT

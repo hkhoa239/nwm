@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Supplementary (not pre-registered): Bayes-risk planner on the original seed-0 MatNWM-protocol draw (Table 1 of the paper).
 set -uo pipefail
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 R=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs; O=$R/v14/matnwm500
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRNWM_MMAP=1
 filt() { grep --line-buffered -v -E "Warn|warn|enc = nn|Loading weights"; }

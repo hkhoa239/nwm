@@ -3,7 +3,7 @@
 # SCAND/TartanDrive, TartanDrive hood mask). Waits for the re-cache, then runs everything. Outputs: runs/v2/.
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 LOG=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/cache_v2.log
 OUT=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v2
 mkdir -p $OUT

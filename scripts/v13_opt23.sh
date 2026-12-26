@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Options 2 and 3 (proposal/wm_novel_mechanisms.md §12). Validation only. Outputs: runs/v13/.
 set -uo pipefail
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 O=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v13
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRNWM_MMAP=1
 echo "[$(date '+%F %T')] options 2+3 start" >> $O/pipeline.log

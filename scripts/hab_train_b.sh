@@ -1,7 +1,7 @@
 #!/bin/bash
 # Option (b) step 1: MP3D training data + world model W6 (plan: proposal/habitat_train_b.md)
 set -uo pipefail
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 PY=~/venvs/trnwm/bin/python; SIMPY=${TRNWM_VLN:-/mnt/data1/vln}/envs/vln-sim/bin/python; R=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs; OUT=$R/hab_train
 export HF_HUB_OFFLINE=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 mkdir -p $OUT

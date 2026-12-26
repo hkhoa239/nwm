@@ -7,7 +7,7 @@
 # Now: trainings run one at a time with the caches in RAM (no shared-page-cache thrashing); a finished variant
 # (checkpoint at step 15000) is skipped, so the script can simply be restarted.
 set -euo pipefail
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 PY=~/venvs/trnwm/bin/python
 OUT=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs/v16
 export HF_HUB_OFFLINE=1

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Clean150 zero-shot test run (pre-registered: proposal/habitat_clean150_zeroshot.md). Waits for the dev pilot to finish.
 set -uo pipefail
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 PY=~/venvs/trnwm/bin/python; R=${TRNWM_ROOT:-/mnt/data1/latent_nav}; OUT=$R/runs/hab_clean150; TASKS=$R/external/injepa_clean150/clean150_tasks.json
 export HF_HUB_OFFLINE=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 mkdir -p $OUT

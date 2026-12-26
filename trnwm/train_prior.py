@@ -37,7 +37,7 @@ def cal_t(c, B, dev):
 class Table:
     """Per-dataset hindsight items with precomputed goal posteriors (horizon = goal offset in steps)."""
 
-    def __init__(self, c: DSCache, split_frac=0.9, speed=False, table="e1_train", speed_source="visual", speed_key="vo_speed"):
+    def __init__(self, c: DSCache, split_frac=0.9, speed=False, table="e1_train", speed_source="visual", speed_key="vo_speed", dev_split=None):
         z = np.load(CACHE / c.ds / f"{table}.npz")
         self.c = c
         self.rows, self.paths, self.goals, est = z["rows"], z["paths"], z["goals"], z["est"]
@@ -50,12 +50,19 @@ class Table:
             if speed_source == "prior":                               # M-C: dataset speed prior only (carries the horizon)
                 spd = c.calib["speed_prior"]
                 vh, vs, self.vok = np.full(len(hor), spd["v_mean"]), np.full(len(hor), spd["v_std"]), np.zeros(len(hor), bool)
+            elif speed_source in ("speednet", "speednet2"):                          # v24: out-of-fold SpeedNet predictions (trnwm.speednet)
+                sn = np.load(CACHE / c.ds / f"{speed_source}_train.npz"); vh, vs = sn["v"], sn["sd"]; self.vok = np.isfinite(vh)
+                spd = c.calib["speed_prior"]                           # t < 3: no context, dataset prior with ok = 0
+                vh, vs = np.where(self.vok, vh, spd["v_mean"]), np.where(self.vok, vs, spd["v_std"])
             else:
                 from .speed_table import load_speed
                 vh, vs, self.vok = load_speed(c.ds, "train", c.calib, key=speed_key)   # must match the key used at test time
             self.L_hat, self.L_sd = hor * vh, hor * vs               # expected length to the goal at this item's horizon
         n = len(self.rows)
         perm = np.random.default_rng(0).permutation(n)
+        if dev_split:                                                 # v24: no row of a dev recording in training or validation
+            rows_all = np.load(CACHE / c.ds / "rows.npz")["rows"]
+            perm = perm[~np.isin(rows_all[self.rows[perm, 0], 0], json.load(open(dev_split))[c.ds])]; n = len(perm)
         self.tr, self.va = perm[: int(split_frac * n)], perm[int(split_frac * n):]
 
     def batch(self, sel, dev):
@@ -102,21 +109,27 @@ def main():
     ap.add_argument("--speed", action="store_true", help="v3: add the visual-speed summary to the goal input (goal_dim 10)")
     ap.add_argument("--val-every", type=int, default=5000)
     ap.add_argument("--table", default="e1_train", help="hindsight table (e1_train_long for M-C)")
-    ap.add_argument("--speed-source", default="visual", choices=["visual", "prior"])
+    ap.add_argument("--speed-source", default="visual", choices=["visual", "prior", "speednet", "speednet2"])
+    ap.add_argument("--dev-split", default=None, help="v24: json {ds: [trajectory ids]} to leave out")
     ap.add_argument("--seed", type=int, default=0, help="training seed (R2); 0 reproduces the original runs")
     ap.add_argument("--speed-key", default="vo_speed", help="speed calibration for the speed summary; vo_speed_v3 = the v3 prior's inputs (R2)")
+    ap.add_argument("--arch", default="conv", choices=["conv", "attn"], help="attn = v25 attention prior (trnwm.prior_attn)")
     a = ap.parse_args()
     dev = "cuda"
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    tables = [Table(DSCache(d, in_ram=os.environ.get("TRNWM_MMAP") != "1"), speed=a.speed, table=a.table, speed_source=a.speed_source, speed_key=a.speed_key) for d in a.ds]
+    tables = [Table(DSCache(d, in_ram=os.environ.get("TRNWM_MMAP") != "1"), speed=a.speed, table=a.table, speed_source=a.speed_source, speed_key=a.speed_key, dev_split=a.dev_split) for d in a.ds]
     print({t.c.ds: (len(t.tr), len(t.va), float(t.ok.mean())) for t in tables}, flush=True)
     pool = np.concatenate([t.paths[t.tr][rng.choice(len(t.tr), min(15000, len(t.tr)), replace=False)] for t in tables])
     anchors = kmeans_paths(pool, a.anchors)
     np.save(out / "anchors.npy", anchors)
     goal_dim = 10 if a.speed else 7
-    model = PathPrior(anchors, goal_dim=goal_dim).to(dev)
+    if a.arch == "attn":
+        from .prior_attn import AttnPathPrior
+        model = AttnPathPrior(anchors, goal_dim=goal_dim).to(dev)
+    else:
+        model = PathPrior(anchors, goal_dim=goal_dim).to(dev)
     best = float("inf")
     print(f"prior params: {sum(p.numel() for p in model.parameters()) / 1e6:.2f} M", flush=True)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.05)
@@ -130,8 +143,9 @@ def main():
         tot = 0
         for tb in tables:                                   # balanced over datasets / embodiments
             inp, gt = tb.batch(rng.choice(tb.tr, per), dev)
-            logits, mu, logsig = model(*inp)
-            loss = model.nll(logits, mu, logsig, gt)
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=a.arch == "attn"):
+                logits, mu, logsig = model(*inp)
+            loss = model.nll(logits.float(), mu.float(), logsig.float(), gt)
             (loss / len(tables)).backward()
             tot += loss.item() / len(tables)
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)

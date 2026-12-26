@@ -1,7 +1,10 @@
-# Setting up ParallaxWM on a new server
+# Setting up PolarNWM on a new server
+
+> **Current models and results** are under `rae_root/` (step 3). The `runs/v3`, `runs/v4`, `runs/v17` files are the earlier
+> development models. Commands for the current results are in `STATUS.md`.
 
 You need a GPU with a CUDA 12.x driver, about 120 GB of free disk, and a Hugging Face token with access to the private
-repos `hk239/nwm` (run `hf auth login`). Habitat (experiment E5) additionally needs your own Matterport3D access.
+repos `hk239/nwm` (run `hf auth login`). Habitat (closed loop) additionally needs your own Matterport3D access.
 
 ## 1. Project root and code
 
@@ -28,7 +31,7 @@ uv pip install --python ~/venvs/trnwm/bin/python -r $TRNWM_ROOT/trnwm/requiremen
 If `flex-gemm` (an optional MoGe dependency, built from git) fails to build, remove its line from `requirements.txt`
 and install again; our code does not use it.
 
-## 3. Download checkpoints, runs and drafts (model repo, ~3 GB)
+## 3. Download checkpoints, runs and drafts (model repo, ~6 GB)
 
 `HF_XET_HIGH_PERFORMANCE=1` matters: without it, transfers can be about 30× slower.
 
@@ -36,20 +39,21 @@ and install again; our code does not use it.
 export HF_XET_HIGH_PERFORMANCE=1
 HF=~/venvs/trnwm/bin/hf
 cd $TRNWM_ROOT
-$HF download hk239/nwm --include "runs/*" --include "project/*" --local-dir $TRNWM_ROOT
+$HF download hk239/nwm --include "rae_root/*" --local-dir $TRNWM_ROOT                     # current models, items, stored plans
+$HF download hk239/nwm --include "runs/*" --include "project/*" --local-dir $TRNWM_ROOT    # development history and drafts
 mv project/docs project/proposal project/survey.md . && rmdir project
 ```
 
-Key files:
+Key files (current models: see the table in `STATUS.md`; the list below is the development history):
 - `runs/v17/W3/residual.pt`: world model.
 - `runs/v3/prior_speed/prior.pt`: path prior; its config is in `runs/v3/tune_speedprior.json`.
 - `runs/v4/items_matnwm500/`, `runs/v4/itemcache_matnwm500/`: the 500-item test draw.
-- `runs/hab_train/W6/`: partial Habitat model. It must be retrained; see CLAUDE.md, E5.
+- `runs/hab_train/W6/`: partial Habitat model. It must be retrained; see `STATUS.md`, 4.1.
 
 ## 4. Download the data (dataset repo)
 
 ```bash
-# feature/depth cache (~26 GB): enough for E1, E3, E4 and W6 training
+# feature/depth cache (~26 GB): enough for W6 training
 $HF download hk239/nwm --repo-type dataset --include "cache/*" --include "external/*" --local-dir $TRNWM_ROOT
 
 # frozen encoders (public)
@@ -72,7 +76,7 @@ done
 The public datasets (everything except `habitat`) are also on HF `LittleB0sS/NavAnywhere` (`LAM-Data-*` archives),
 which is where ours came from.
 
-## 5. Habitat environment (only for E5, closed loop on Clean150)
+## 5. Habitat environment (only for the closed loop on Clean150)
 
 ```bash
 # conda/mamba; habitat-sim 0.3.3 is published for Python 3.9 only
@@ -90,14 +94,12 @@ Check: `cd trnwm/trnwm/hab && $TRNWM_VLN/envs/vln-sim/bin/python -u sim_check.py
 cd $TRNWM_ROOT/trnwm
 ~/venvs/trnwm/bin/python -m pytest -q tests/
 CUDA_VISIBLE_DEVICES= ~/venvs/trnwm/bin/python -m trnwm.paper_arxiv     # regenerates paper tables from runs/ (CPU)
-cd $TRNWM_ROOT/docs/arxiv && ./build.sh                                  # LaTeX build (needs latexmk)
+cd $TRNWM_ROOT/docs/arxiv && ./build.sh                                  # LaTeX build (needs pdflatex and bibtex)
 ```
-
-The arXiv `build.sh` also re-exports a draw.io figure. If that step fails without network or Chrome, the committed
-`figures/*.pdf` are already there; run only `latexmk -pdf main.tex`.
 
 ## 7. Running
 
 - Training reads the cache with `TRNWM_MMAP=1`.
 - Scripts in `scripts/` show the exact recipes; W3 is the `W3` line of `scripts/v17_wmpred.sh`.
-- Then follow CLAUDE.md §4 (E1, E3, E4, E5). Pre-register each run first.
+- Then follow `STATUS.md` §4. Pre-register each run first.
+- The current machine keeps the data inside the repo folder (`TRNWM_ROOT` = repo root); `.gitignore` excludes it.

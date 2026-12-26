@@ -3,3 +3,21 @@ __pycache__/
 *.pyo
 .ipynb_checkpoints/
 *.egg-info/
+
+# project data kept inside the repo folder (TRNWM_ROOT = repo)
+/runs/
+/cache/
+/data/
+/external/
+/vln/
+/.cache/
+/rae_root/
+/.pytest_cache/
+
+# kept out of the public repo: unpublished drafts and plans (private Hugging Face repo), other people's papers
+/docs/
+/proposal/
+/papers/
+/survey.md
+/Screenshot*
+.DS_Store

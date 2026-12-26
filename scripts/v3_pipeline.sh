@@ -4,7 +4,7 @@
 # Launch:  setsid nohup scripts/v3_pipeline.sh > runs/v3/pipeline.out 2>&1 < /dev/null &
 set -uo pipefail
 PY=~/venvs/trnwm/bin/python
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 R=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs
 O=$R/v3
 mkdir -p $O

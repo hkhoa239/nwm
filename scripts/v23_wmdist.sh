@@ -1,7 +1,7 @@
 #!/bin/bash
 # v23 distance-focused world models (pre-registered: proposal/wm_distance_v23.md)
 set -uo pipefail
-cd ${TRNWM_ROOT:-/mnt/data1/latent_nav}/trnwm
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 PY=~/venvs/trnwm/bin/python; R=${TRNWM_ROOT:-/mnt/data1/latent_nav}/runs; OUT=$R/v23
 export HF_HUB_OFFLINE=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRNWM_MMAP=1
 mkdir -p $OUT
